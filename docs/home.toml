@@ -1,6 +1,6 @@
 tagline = "Prometheus 0.0.4 metrics registry and HTTP duration middleware for Laravel for Rust."
 lead = "Record counters, gauges, and histograms in memory, render spec-compliant Prometheus 0.0.4 text exposition, and measure Laravel route requests and latencies with bounded label cardinality."
-install = "cargo add laravel-rust-prometheus --git https://github.com/bowerbird-si/laravel-rust-prometheus"
+install = "cargo add laravel-rust-prometheus"
 
 [[feature]]
 title = "Counters, gauges, and histograms"

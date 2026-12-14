@@ -39,7 +39,7 @@ fn record_order(registry: &PrometheusRegistry, region: &str) -> Result<(), Prome
 Disable default features to pull in only the registry and error types for background workers or CLI binaries:
 
 ```shellscript
-cargo add laravel-rust-prometheus --no-default-features --git https://github.com/bowerbird-si/laravel-rust-prometheus
+cargo add laravel-rust-prometheus --no-default-features
 ```
 
 Call `registry.render_text()` to write the Prometheus 0.0.4 exposition string to any HTTP server, file collector, or test assertion.

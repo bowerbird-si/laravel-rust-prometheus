@@ -7,7 +7,7 @@ Install the crate, record counters, gauges, and histograms in a `PrometheusRegis
 Use Rust 1.99 or later with Laravel for Rust 0.3.
 
 ```shellscript
-cargo add laravel-rust-prometheus --git https://github.com/bowerbird-si/laravel-rust-prometheus
+cargo add laravel-rust-prometheus
 ```
 
 The default `laravel` feature includes `RecordHttpMetrics`, `HttpMetricsBuilder`, and `PrometheusRegistry::into_metrics_response`. To use only the registry without the framework, install with `--no-default-features`.
