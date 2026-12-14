@@ -49,7 +49,7 @@ Read [Getting started](https://oss.bowerbird.si/prometheus/docs/getting-started/
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-18 tests (counted by `kit readme`)
+19 tests (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

@@ -32,20 +32,20 @@ fn help_and_labels_round_trip_with_deterministic_order() -> TestResult {
     let registry = Registry::new();
     let help = "First \\ section\nSecond \"section\" — résumé";
     let value = "C:\\work\n\"notes\", } = 空";
-    registry.inc_counter(":work_9", &[("z_9", value), ("_a", "")], 3)?;
-    registry.inc_counter(":work_9", &[("_a", ""), ("z_9", value)], 2)?;
+    registry.inc_counter(":work_9", &[("z_9", value), ("_a", "ok")], 3)?;
+    registry.inc_counter(":work_9", &[("_a", "ok"), ("z_9", value)], 2)?;
     registry.register_counter(":work_9", help)?;
     registry.set_gauge("_ready", &[], 12.5)?;
     let text = registry.render_text();
     let parsed = parse(&text)?;
     assert_eq!(parsed[":work_9"].help, help);
     assert_eq!(
-        parsed[":work_9"].value(":work_9", &[("_a", ""), ("z_9", value)]),
+        parsed[":work_9"].value(":work_9", &[("_a", "ok"), ("z_9", value)]),
         Some("5")
     );
     assert_eq!(parsed["_ready"].value("_ready", &[]), Some("12.5"));
     assert!(text.contains(concat!(
-        r#":work_9{_a="",z_9="C:\\work\n\"notes\", } = 空"} 5"#,
+        r#":work_9{_a="ok",z_9="C:\\work\n\"notes\", } = 空"} 5"#,
         "\n"
     )));
     assert_eq!(text, registry.render_text());
@@ -366,4 +366,61 @@ fn independent_parser_rejects_malformed_exposition() {
             "accepted {from:?} replaced by {to:?}"
         );
     }
+}
+
+#[test]
+fn empty_label_values_merge_with_omitted_labels_while_preserving_validation() -> TestResult {
+    let registry = Registry::new();
+    registry.register_counter("jobs_total", "Processed jobs.")?;
+    registry.inc_counter("jobs_total", &[], 1)?;
+    registry.inc_counter("jobs_total", &[("outcome", "")], 2)?;
+    registry.inc_counter("jobs_total", &[("queue", "mail"), ("outcome", "")], 4)?;
+    registry.inc_counter("jobs_total", &[("queue", "mail")], 5)?;
+
+    registry.register_gauge("queue_depth", "Queued items.")?;
+    registry.set_gauge("queue_depth", &[], 1.0)?;
+    registry.set_gauge("queue_depth", &[("worker", "")], 7.5)?;
+
+    registry.register_histogram("job_duration_seconds", "Job duration.", &[0.5, 1.0])?;
+    registry.observe_histogram("job_duration_seconds", &[], 0.25)?;
+    registry.observe_histogram("job_duration_seconds", &[("outcome", "")], 0.75)?;
+
+    assert!(matches!(
+        registry.inc_counter("jobs_total", &[("outcome", ""), ("outcome", "ok")], 1),
+        Err(E::DuplicateLabelName(name)) if name == "outcome"
+    ));
+    assert!(matches!(
+        registry.inc_counter("jobs_total", &[("__reserved", "")], 1),
+        Err(E::InvalidLabelName(name)) if name == "__reserved"
+    ));
+    assert!(matches!(
+        registry.observe_histogram("job_duration_seconds", &[("le", "")], 0.5),
+        Err(E::ReservedHistogramLabel)
+    ));
+
+    let text = registry.render_text();
+    assert!(!text.contains("=\"\""), "empty label value emitted:\n{text}");
+    let parsed = parse(&text)?;
+    assert_eq!(parsed["jobs_total"].value("jobs_total", &[]), Some("3"));
+    assert_eq!(
+        parsed["jobs_total"].value("jobs_total", &[("queue", "mail")]),
+        Some("9")
+    );
+    assert_eq!(parsed["queue_depth"].value("queue_depth", &[]), Some("7.5"));
+    let hist = &parsed["job_duration_seconds"];
+    assert_eq!(
+        hist.value("job_duration_seconds_bucket", &[("le", "0.5")]),
+        Some("1")
+    );
+    assert_eq!(
+        hist.value("job_duration_seconds_bucket", &[("le", "1")]),
+        Some("2")
+    );
+    assert_eq!(
+        hist.value("job_duration_seconds_bucket", &[("le", "+Inf")]),
+        Some("2")
+    );
+    assert_eq!(hist.value("job_duration_seconds_sum", &[]), Some("1"));
+    assert_eq!(hist.value("job_duration_seconds_count", &[]), Some("2"));
+    Ok(())
 }

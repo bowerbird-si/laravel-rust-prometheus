@@ -8,7 +8,7 @@ text = "Register and record saturating counters, `f64` gauges (including `NaN`, 
 
 [[feature]]
 title = "Strict Prometheus 0.0.4 validation"
-text = "Validates metric names, label names, reserved `__` and `le` labels, duplicate labels, strictly increasing finite bucket bounds, and metric type or histogram suffix collisions."
+text = "Validates metric names, label names, reserved `__` prefixes, `le` on histograms, duplicate labels, strictly increasing finite bucket bounds, and metric type or histogram suffix collisions."
 
 [[feature]]
 title = "Laravel HTTP duration middleware"

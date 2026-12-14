@@ -73,6 +73,7 @@ impl Labels {
         Ok(Self(
             labels
                 .into_iter()
+                .filter(|&(_, value)| !value.is_empty())
                 .map(|(name, value)| (name.into(), value.into()))
                 .collect(),
         ))
