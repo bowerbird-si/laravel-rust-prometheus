@@ -4,42 +4,52 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-prometheus/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-prometheus/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/main/docs/index.md) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/main/crates/laravel-rust-prometheus/src/lib.rs)
 <!-- /kit:badges -->
 
-Prometheus 0.0.4 metrics registry and HTTP duration middleware for Laravel for Rust.
-
-**Status:** in development, not released yet.
+Prometheus 0.0.4 metrics registry and HTTP duration middleware for Laravel for Rust. Record counters, gauges, and histograms in memory, render valid text exposition, and track Laravel route requests and latencies.
 
 ## Quick start
 
-```toml
-[dependencies]
-laravel-rust-prometheus = { git = "https://github.com/bowerbird-si/laravel-rust-prometheus" }
+```shellscript
+cargo add laravel-rust-prometheus --git https://github.com/bowerbird-si/laravel-rust-prometheus
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+use laravel_rust_prometheus::{PrometheusError, PrometheusRegistry};
 
-fn main() {
-    println!("laravel-rust-prometheus {}", laravel_rust_prometheus::version());
+fn main() -> Result<(), PrometheusError> {
+    let registry = PrometheusRegistry::new();
+    registry.register_counter("jobs_total", "Jobs processed.")?;
+    registry.inc_counter("jobs_total", &[("outcome", "ok")], 1)?;
+    registry.register_gauge("queue_depth", "Queued jobs.")?;
+    registry.set_gauge("queue_depth", &[], 3.0)?;
+    registry.register_histogram(
+        "job_duration_seconds",
+        "Job duration in seconds.",
+        &[0.1, 0.5, 1.0],
+    )?;
+    registry.observe_histogram("job_duration_seconds", &[], 0.25)?;
+    print!("{}", registry.render_text());
+    Ok(())
 }
 ```
 
-The same program is [`crates/laravel-rust-prometheus/examples/quickstart.rs`](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/main/crates/laravel-rust-prometheus/examples/quickstart.rs);
-CI builds and runs it.
+See the [compiled example](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/main/crates/laravel-rust-prometheus/examples/quickstart.rs).
 
 ## Installation and configuration
 
-See the [guide](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/main/docs/index.md).
+The default `laravel` feature provides `RecordHttpMetrics`, `HttpMetricsBuilder`, and `PrometheusRegistry::into_metrics_response`. Install with `--no-default-features` to use the registry without the framework.
+
+Read [Getting started](https://oss.bowerbird.si/prometheus/docs/getting-started/) for Laravel middleware registration, custom prefixes, histogram buckets, and `/metrics` endpoint setup.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-prometheus` | none | — | — | 1.99 |
+| `laravel-rust-prometheus` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-1 tests (counted by `kit readme`)
+18 tests (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -49,12 +59,12 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/mai
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
 features. Contributions written with AI coding agents are welcome too; please say what you checked. Run
-`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](CONTRIBUTING.md). If you aren't
+`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/main/CONTRIBUTING.md). If you aren't
 sure, open an issue first.
 
 ## Credits
 
-Built for Laravel for Rust.
+Implements the [Prometheus text-based exposition format (0.0.4)](https://prometheus.io/docs/instrumenting/exposition_formats/) for Laravel for Rust.
 
 ## Status and licence
 

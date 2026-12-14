@@ -1,0 +1,73 @@
+tagline = "Prometheus 0.0.4 metrics registry and HTTP duration middleware for Laravel for Rust."
+lead = "Record counters, gauges, and histograms in memory, render spec-compliant Prometheus 0.0.4 text exposition, and measure Laravel route requests and latencies with bounded label cardinality."
+install = "cargo add laravel-rust-prometheus --git https://github.com/bowerbird-si/laravel-rust-prometheus"
+
+[[feature]]
+title = "Counters, gauges, and histograms"
+text = "Register and record saturating counters, `f64` gauges (including `NaN`, `+Inf`, and `-Inf`), and cumulative histograms with automatic `+Inf`, `_sum`, and `_count` series."
+
+[[feature]]
+title = "Strict Prometheus 0.0.4 validation"
+text = "Validates metric names, label names, reserved `__` and `le` labels, duplicate labels, strictly increasing finite bucket bounds, and metric type or histogram suffix collisions."
+
+[[feature]]
+title = "Laravel HTTP duration middleware"
+text = "Attach `RecordHttpMetrics` to route groups to track request counts and latency histograms with `method`, `route`, and `status` labels, custom prefixes, buckets, and path exclusions."
+
+[[feature]]
+title = "Framework-free mode"
+text = "Disable the default `laravel` feature with `--no-default-features` to use `PrometheusRegistry` and `render_text()` in workers or standalone Rust binaries."
+
+[[example]]
+title = "Record and render metrics"
+text = "Register a counter, gauge, and histogram, record samples, and render Prometheus 0.0.4 text exposition."
+lang = "rust"
+code = """
+use laravel_rust_prometheus::{PrometheusError, PrometheusRegistry};
+
+fn main() -> Result<(), PrometheusError> {
+    let registry = PrometheusRegistry::new();
+    registry.register_counter("jobs_total", "Jobs processed.")?;
+    registry.inc_counter("jobs_total", &[("outcome", "ok")], 1)?;
+    registry.register_gauge("queue_depth", "Queued jobs.")?;
+    registry.set_gauge("queue_depth", &[], 3.0)?;
+    registry.register_histogram(
+        "job_duration_seconds",
+        "Job duration in seconds.",
+        &[0.1, 0.5, 1.0],
+    )?;
+    registry.observe_histogram("job_duration_seconds", &[], 0.25)?;
+    print!("{}", registry.render_text());
+    Ok(())
+}
+"""
+
+[[example]]
+title = "Track Laravel routes and serve /metrics"
+text = "Prepend `RecordHttpMetrics` to a route group and expose the registry on `GET /metrics`."
+lang = "rust"
+code = """
+use laravel::Application;
+use laravel_rust_prometheus::{PrometheusRegistry, RecordHttpMetrics};
+
+let registry = PrometheusRegistry::new();
+let middleware = RecordHttpMetrics::new(registry.clone())?;
+
+Application::configure()
+    .with_middleware(move |middleware_config, _| {
+        middleware_config.api(|api| {
+            api.prepend(middleware);
+        });
+    })
+    .with_routing(move |routing, _| {
+        routing.api(|routes| {
+            routes.get("/items/{item}", || async { "Item" });
+        });
+        routing.routes(move |routes| {
+            routes.get("/metrics", move || {
+                let registry = registry.clone();
+                async move { registry.into_metrics_response() }
+            });
+        });
+    });
+"""

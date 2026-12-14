@@ -1,27 +1,24 @@
-# laravel-rust-prometheus: specification
+# Prometheus 0.0.4 metrics registry and HTTP middleware
 
-The authority on what laravel-rust-prometheus does. Change it in the same pull request as the behaviour.
+This package provides an in-memory Prometheus 0.0.4 text-exposition registry and Laravel for Rust 0.3 HTTP metrics middleware.
 
-## Purpose
+## Registry contract
 
-Prometheus 0.0.4 metrics registry and HTTP duration middleware for Laravel for Rust.
+- `PrometheusRegistry::new()` creates an empty, thread-safe registry with no application-specific default metrics. Clones share underlying state.
+- Supports counters (`u64`, saturating), gauges (`f64`, including `NaN`, `+Inf`, and `-Inf`), and histograms (cumulative buckets with automatic `+Inf`, `_sum`, and `_count`).
+- Validates metric names (`[a-zA-Z_:][a-zA-Z0-9_:]*`), label names (`[a-zA-Z_][a-zA-Z0-9_]*`, rejecting `__*` and `le` on histograms), duplicate labels, strictly increasing finite histogram buckets, and metric type or derived-name (`_bucket`, `_sum`, `_count`) conflicts.
+- `render_text()` formats deterministic Prometheus 0.0.4 text exposition with properly escaped `# HELP` lines, `# TYPE` lines, and label values.
+- A poisoned lock returns `PrometheusError::RegistryPoisoned` on writes and renders an empty string rather than panicking.
 
-Who it is for, and what it does not do.
+## Laravel integration
 
-## Public API
+Enabled by default behind the `laravel` Cargo feature (disable default features for framework-free use):
 
-Each part of the API, with an example.
+- `PrometheusRegistry::into_metrics_response()` returns `200 OK`, `Content-Type: text/plain; version=0.0.4; charset=utf-8`, and `Cache-Control: no-store`.
+- `RecordHttpMetrics` implements `laravel::http::Middleware`, registering `<prefix>_requests_total` (counter) and `<prefix>_request_duration_seconds` (histogram, defaulting to `DEFAULT_HTTP_DURATION_BUCKETS`) with `method`, `route`, and `status` labels.
+- `HttpMetricsBuilder` configures the prefix (default `"http"`), histogram buckets, and exact-path exclusions.
+- Route labels prefer the Laravel URI pattern, then Axum's matched path when available, then `"unmatched"`; non-standard HTTP methods are grouped as `"OTHER"` to keep label cardinality bounded.
 
-## Configuration
+## Scope
 
-Each option, its type and its default.
-
-## Behaviour at the edges
-
-Errors, empty input, limits, concurrency.
-
-## Out of scope
-
-## Borrowed behaviour
-
-If the package follows another project (a template language, a protocol), which version, and how far.
+The package implements in-memory Prometheus 0.0.4 text exposition and HTTP request/duration collection. Process scrapers, push gateways, OpenMetrics exemplars, and authentication on `/metrics` belong in the application or deployment layer.

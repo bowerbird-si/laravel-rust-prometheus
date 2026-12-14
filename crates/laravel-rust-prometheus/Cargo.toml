@@ -14,7 +14,22 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = ["laravel"]
+laravel = ["dep:laravel-rust"]
+
 [dependencies]
+thiserror = "2"
+laravel-rust = { workspace = true, optional = true }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tokio = { version = "1", features = ["macros", "rt", "time"] }
+tower = { version = "0.5", features = ["util"] }
+
+[[example]]
+name = "laravel"
+required-features = ["laravel"]
 
 [lints]
 workspace = true

@@ -1,8 +1,11 @@
-# laravel-rust-prometheus
+# Prometheus
 
-Prometheus 0.0.4 metrics registry and HTTP duration middleware for Laravel for Rust.
+Record counters, gauges, and histograms in memory, render Prometheus 0.0.4 text exposition, and collect HTTP request counts and durations in Laravel for Rust.
 
-| If you want to… | Read |
-| --- | --- |
-| Install the package and use it for the first time | [Getting started](getting-started.md) |
 Community package, not affiliated with Laravel.
+
+| If you want to | Read |
+| --- | --- |
+| Install the crate, record metrics, and mount `/metrics` | [Getting started](getting-started.md) |
+| Customize prefixes, histogram buckets, and excluded paths | [Cookbook](cookbook.md) |
+| Diagnose registration errors and `unmatched` route labels | [Troubleshooting](troubleshooting.md) |
