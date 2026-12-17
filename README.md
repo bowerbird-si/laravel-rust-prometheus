@@ -45,7 +45,7 @@ Read [Getting started](https://oss.bowerbird.si/prometheus/docs/getting-started/
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-prometheus` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `laravel-rust-prometheus` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
@@ -53,6 +53,9 @@ Read [Getting started](https://oss.bowerbird.si/prometheus/docs/getting-started/
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-go-prometheus`](https://github.com/bowerbird-si/laravel-go-prometheus): the Go version of this package.
 <!-- /kit:related -->
 
 ## Contributing

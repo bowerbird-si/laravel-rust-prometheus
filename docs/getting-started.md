@@ -4,7 +4,7 @@ Install the crate, record counters, gauges, and histograms in a `PrometheusRegis
 
 ## Install
 
-Use Rust 1.99 or later with Laravel for Rust 0.3.
+Use Rust 1.99 or later with Laravel for Rust 0.4.
 
 ```shellscript
 cargo add laravel-rust-prometheus
