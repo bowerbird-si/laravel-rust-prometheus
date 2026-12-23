@@ -1,7 +1,7 @@
 # laravel-rust-prometheus
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-prometheus/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-prometheus/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-prometheus?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-prometheus) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-prometheus?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-prometheus) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/main/crates/laravel-rust-prometheus/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-prometheus/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-prometheus/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-prometheus?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-prometheus) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-prometheus?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-prometheus) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-prometheus/blob/main/crates/laravel-rust-prometheus/src/lib.rs) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Prometheus 0.0.4 metrics registry and HTTP duration middleware for Laravel for Rust. Record counters, gauges, and histograms in memory, render valid text exposition, and track Laravel route requests and latencies.
@@ -45,7 +45,7 @@ Read [Getting started](https://oss.bowerbird.si/prometheus/docs/getting-started/
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-prometheus` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-prometheus` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
